@@ -14,10 +14,10 @@ A small full-stack blog app built to practice REST APIs and debugging.
 ![Home page with posts](screenshots/successfulpost.png)
 ![Validation error](screenshots/failedtomakepostmissingcategory.png)
 **Deleting a post (200 OK in the Network tab):**
-![Delete success](screenshots\deletebuttonsuccessful.png)
+![Delete success](screenshots/deletebuttonsuccessful.png)
 
 **Trying to delete another user's post (403 shown in the UI):**
-![Delete forbidden](screenshots\deletebuttonauthorizationfail.png)
+![Delete forbidden](screenshots/deletebuttonauthorizationfail.png)
 
 ## API
 
