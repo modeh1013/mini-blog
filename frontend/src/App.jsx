@@ -44,6 +44,25 @@ export default function App() {
     loadPosts();
   }
 
+  async function handleDelete(id) {
+    setError("");
+
+    const res = await fetch(`${API}/posts/${id}/`, {
+      method: "DELETE",
+      headers: {
+        "x-user-id": "1",
+      },
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      setError(data.message || data.detail || "Something went wrong");
+      return;
+    }
+
+    setPosts((currentPosts) => currentPosts.filter((post) => post.id !== id));
+  }
+
   return (
     <div style={{ maxWidth: 600, margin: "2rem auto", fontFamily: "sans-serif" }}>
       <h1>Mini Blog</h1>
@@ -63,6 +82,7 @@ export default function App() {
           <h3>{p.title}</h3>
           <small>{p.category}</small>
           <p>{p.content}</p>
+          <button type="button" onClick={() => handleDelete(p.id)}>Delete</button>
         </div>
       ))}
     </div>
