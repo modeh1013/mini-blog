@@ -13,6 +13,11 @@ A small full-stack blog app built to practice REST APIs and debugging.
 
 ![Home page with posts](screenshots/successfulpost.png)
 ![Validation error](screenshots/failedtomakepostmissingcategory.png)
+**Deleting a post (200 OK in the Network tab):**
+![Delete success](screenshots\deletebuttonsuccessful.png)
+
+**Trying to delete another user's post (403 shown in the UI):**
+![Delete forbidden](screenshots\deletebuttonauthorizationfail.png)
 
 ## API
 
@@ -44,6 +49,14 @@ A small full-stack blog app built to practice REST APIs and debugging.
 ![404](screenshots/deleteerror404test.png)
 
 </details>
+
+## Running tests
+
+```
+python manage.py test
+```
+
+11 API tests cover listing, creating, and deleting posts, including auth (401), validation (400), ownership (403), missing posts (404), and wrong methods (405).
 
 ## Run locally
 
