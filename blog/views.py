@@ -1,11 +1,19 @@
-from django.shortcuts import render
-
-# Create your views here.
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework import status
 
 from .models import Post
+
+
+def get_user_id(request):
+    """Returns (user_id, None) on success, or (None, error_response)."""
+    user_id = request.headers.get("x-user-id")
+    if not user_id:
+        return None, Response({"message": "Not authenticated"}, status=status.HTTP_401_UNAUTHORIZED)
+    try:
+        return int(user_id), None
+    except ValueError:
+        return None, Response({"message": "Invalid user ID"}, status=status.HTTP_400_BAD_REQUEST)
 
 
 @api_view(["GET"])
@@ -17,14 +25,11 @@ def list_posts(request):
 @api_view(["POST"])
 def create_post(request):
     try:
-        user_id = request.headers.get("x-user-id")
-        if not user_id:
-            return Response(
-                {"message": "Not authenticated"},
-                status=status.HTTP_401_UNAUTHORIZED,
-            )
+        user_id, error = get_user_id(request)
+        if error:
+            return error
 
-        title = request.data.get("title")    
+        title = request.data.get("title")
         content = request.data.get("content")
         category = request.data.get("category")
 
@@ -38,7 +43,7 @@ def create_post(request):
             title=title,
             content=content,
             category=category,
-            author_id=int(user_id),
+            author_id=user_id,
         )
 
         return Response(
@@ -47,7 +52,7 @@ def create_post(request):
         )
 
     except Exception as e:
-        print(f"Create post error: {e}") 
+        print(f"Create post error: {e}")
         return Response(
             {"message": "Server error creating post"},
             status=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -57,21 +62,10 @@ def create_post(request):
 @api_view(["DELETE"])
 def delete_post(request, post_id):
     try:
-        user_id = request.headers.get("x-user-id")
-        if not user_id:
-            return Response(
-                {"message": "Not authenticated"},
-                status=status.HTTP_401_UNAUTHORIZED,
-            )
+        user_id, error = get_user_id(request)
+        if error:
+            return error
 
-        try:
-            user_id = int(user_id)
-        except ValueError:
-            return Response(
-                {"message": "Invalid user ID"},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-        
         post = Post.objects.filter(id=post_id).first()
         if not post:
             return Response(
@@ -92,7 +86,7 @@ def delete_post(request, post_id):
         )
 
     except Exception as e:
-        print(f"Delete post error: {e}") 
+        print(f"Delete post error: {e}")
         return Response(
             {"message": "Server error deleting post"},
             status=status.HTTP_500_INTERNAL_SERVER_ERROR,
