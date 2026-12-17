@@ -1,6 +1,7 @@
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework import status
+from django.contrib.auth.models import User
 
 from .models import Post
 
@@ -21,6 +22,28 @@ def list_posts(request):
     posts = Post.objects.all().order_by("-created_at")
     return Response({"posts": [post.to_dict() for post in posts]})
 
+@api_view(["POST"])
+def register(request):
+    username = request.data.get("username")
+    password = request.data.get("password")
+
+    if not username or not password:
+        return Response(
+            {"message": "Username and password are required"},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    if User.objects.filter(username=username).exists():
+        return Response(
+            {"message": "Username already taken"},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    user = User.objects.create_user(username=username, password=password)
+    return Response(
+        {"id": user.id, "username": user.username},
+        status=status.HTTP_201_CREATED,
+    )
 
 @api_view(["POST"])
 def create_post(request):
