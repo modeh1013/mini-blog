@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'corsheaders',
     'blog',
+    "rest_framework.authtoken",
 ]
 
 MIDDLEWARE = [
