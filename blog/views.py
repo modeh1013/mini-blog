@@ -7,17 +7,19 @@ from rest_framework.authtoken.models import Token
 
 from .models import Post
 
-
 def get_user_id(request):
-    """Returns (user_id, None) on success, or (None, error_response)."""
-    user_id = request.headers.get("x-user-id")
-    if not user_id:
-        return None, Response({"message": "Not authenticated"}, status=status.HTTP_401_UNAUTHORIZED)
-    try:
-        return int(user_id), None
-    except ValueError:
-        return None, Response({"message": "Invalid user ID"}, status=status.HTTP_400_BAD_REQUEST)
+    auth_header = request.headers.get("Authorization")
+    if not auth_header or not auth_header.startswith("Token "):
+        return None, Response({"message": "Authentication required"}, status=status.HTTP_401_UNAUTHORIZED)
 
+    key = auth_header.split(" ")[1]
+
+    token = Token.objects.filter(key=key).first()
+
+    if not token:
+        return None, Response({"message": "Invalid token"}, status=status.HTTP_401_UNAUTHORIZED)
+
+    return token.user.id, None
 
 @api_view(["GET"])
 def list_posts(request):
