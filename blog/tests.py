@@ -39,7 +39,7 @@ class CreatePostTests(APITestCase):
         self.assertEqual(res.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_missing_field_returns_400(self):
-        res = self.client.post(self.url, {"title": "t"}, format="json", HTTP_X_USER_ID="1")
+        res = self.client.post(self.url, {"title": "t"}, format="json", **self.auth)
         self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_valid_post_returns_201(self):
